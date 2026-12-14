@@ -10,7 +10,7 @@ This project develops the following skills:
 
 Required tools :-
 
-Tool	                    Purpose
+Tool	         -           Purpose
 
 Kali Linux	   -     Development environment
 
