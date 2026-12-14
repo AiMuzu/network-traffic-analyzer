@@ -11,12 +11,19 @@ This project develops the following skills:
 Required tools :-
 
 Tool	                    Purpose
+
 Kali Linux	        Development environment
+
 Python 3	          Tool development
+
 Scapy	              Packet capture and processing
+
 Wireshark	          Network traffic analysis
+
 VS Code	            Source code editing
+
 GitHub	            Project portfolio
+
 VirtualBox	        Optional virtual laboratory
 
 Step 1 — Environment setup
