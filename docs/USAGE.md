@@ -82,6 +82,10 @@ python visualize.py "logs/<session-directory>/summary.json"
 
 The script creates `protocol_chart.png`, `source_ips.png`, and `alerts_chart.png` next to the summary when their corresponding data is present.
 
+## Optional Metasploit-assisted lab
+
+For a controlled HTTP service-version check against the existing local web server, follow the [Metasploit lab guide](METASPLOIT_LAB.md). Metasploit is a separate optional testing tool; the analyzer and its Python dependencies are unchanged.
+
 ## 6. Troubleshooting
 
 | Symptom | Suggested check |

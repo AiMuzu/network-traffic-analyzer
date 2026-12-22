@@ -42,6 +42,12 @@ The existing functional test asserts these values for the generated fixture:
 
 Expected alerts: one each of `PORT_SCAN`, `EXCESS_SYN`, and `HIGH_RATE`. Verify the alert CSV, packet CSV and summary agree. These are fixture expectations, not claims about live traffic or results from a newly executed suite.
 
+## Optional Metasploit-assisted live lab
+
+The maintainer's loopback exercise on 22 December 2026 produced a completed JSON summary reporting 46 TCP packet records, 4,786 captured bytes, and zero alerts. The supplied alert CSV contained only its header, consistent with the summary. These are reported live-lab observations, not new regression-test results. The small non-exploit service check is not intended to trigger anomaly rules; the full packet CSV and exact traffic attribution were not independently verified.
+
+See [Metasploit lab guide and results](METASPLOIT_LAB.md) for the reproduction and evidence checks.
+
 ## Performance benchmark
 
 ```bash
