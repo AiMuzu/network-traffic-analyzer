@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="344" viewBox="0 0 1200 344" role="img" aria-labelledby="title desc">
+<title id="title">Network Traffic Analyzer v4.0</title>
+<desc id="desc">Navy and teal cybersecurity banner with connected network nodes, a trace waveform and project title.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081424"/><stop offset="1" stop-color="#10354A"/></linearGradient>
+  <linearGradient id="accent"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#29475D" stroke-width="1" opacity=".34"/></pattern>
+</defs>
+<rect x="1" y="1" width="1198" height="342" rx="22" fill="url(#bg)" stroke="#294C62" stroke-width="2"/>
+<rect x="2" y="2" width="1196" height="340" rx="21" fill="url(#grid)"/>
+<rect x="36" y="48" width="5" height="198" rx="2.5" fill="url(#accent)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+  <text x="64" y="70" fill="#67E8F9" font-size="17" font-weight="700" letter-spacing="2.8">PROJECT 01 / NETWORK DEFENSE</text>
+  <text x="60" y="133" fill="#F8FAFC" font-size="55" font-weight="700">Network Traffic</text>
+  <text x="60" y="192" fill="#F8FAFC" font-size="55" font-weight="700">Analyzer <tspan fill="#34D399">v4.0</tspan></text>
+  <text x="64" y="232" fill="#BBD3E1" font-size="21">Packet analysis • Rule-based detection • Evidence reporting</text>
+  <rect x="64" y="265" width="234" height="36" rx="18" fill="#12394B" stroke="#2E7492"/>
+  <circle cx="84" cy="283" r="5" fill="#34D399"/>
+  <text x="98" y="289" fill="#E0F2FE" font-size="15" font-weight="700">AUTHORIZED LAB TOOL</text>
+  <text x="319" y="289" fill="#9EC5D6" font-size="15">AiMuzu</text>
+</g>
+<g fill="none" stroke-width="2.5" stroke="#3B90AA">
+  <path d="M914 88L814 152 869 248 997 269 1091 195 1054 83 914 88"/>
+  <path d="M914 88L947 175 814 152 M947 175L869 248 M947 175L997 269 M947 175L1091 195 M947 175L1054 83"/>
+  <path d="M914 88L1054 83 M814 152L767 94 M1091 195L1145 229 M997 269L1039 309" stroke="#2D5066"/>
+</g>
+<g fill="#0C2033" stroke="#38BDF8" stroke-width="3">
+  <circle cx="914" cy="88" r="14"/><circle cx="814" cy="152" r="12"/><circle cx="869" cy="248" r="13"/>
+  <circle cx="997" cy="269" r="12"/><circle cx="1091" cy="195" r="14"/><circle cx="1054" cy="83" r="13"/>
+</g>
+<g fill="#67E8F9"><circle cx="914" cy="88" r="4"/><circle cx="814" cy="152" r="4"/><circle cx="869" cy="248" r="4"/><circle cx="997" cy="269" r="4"/><circle cx="1091" cy="195" r="4"/><circle cx="1054" cy="83" r="4"/></g>
+<g fill="#5B8196"><circle cx="767" cy="94" r="5"/><circle cx="1145" cy="229" r="5"/><circle cx="1039" cy="309" r="5"/></g>
+<circle cx="947" cy="175" r="49" fill="#0D283A" stroke="#34D399" stroke-width="2"/>
+<circle cx="947" cy="175" r="40" fill="none" stroke="#246B75" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M913 176h12l8-15 11 34 11-45 10 26h16" fill="none" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
