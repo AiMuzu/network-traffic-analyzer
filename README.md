@@ -4,11 +4,13 @@
 
 ![Python 3, Scapy, Wireshark, Kali Linux, Matplotlib and version 4.0](assets/tech-stack.svg)
 
+[![Metasploit — local lab validation](assets/metasploit-badge.svg)](docs/METASPLOIT_LAB.md)
+
 A Python-based **network security learning and traffic analysis tool** that captures packet metadata, identifies rule-based anomalies, and produces structured reports for investigation in an authorized laboratory.
 
 **Project 01 · Network Defense & Security Research**
 
-[Quick start](#quick-start) · [Features](#features) · [Detection rules](#detection-rules) · [Testing](#testing) · [Documentation](#documentation)
+[Quick start](#quick-start) · [Features](#features) · [Detection rules](#detection-rules) · [Testing](#testing) · [Metasploit lab](#metasploit-assisted-lab) · [Documentation](#documentation)
 
 ## Project objectives
 
@@ -29,6 +31,7 @@ A Python-based **network security learning and traffic analysis tool** that capt
 | Evidence logging | Per-session packet metadata, alerts and JSON summary |
 | Visualization | Protocol distribution, top source addresses and alert distribution with Matplotlib |
 | Reproducible testing | Synthetic offline traffic, unit/functional tests and a detector-only benchmark |
+| Optional Metasploit lab | Non-exploit HTTP service detection against a local web server, with analyzer report verification |
 
 ## Quick start
 
@@ -131,6 +134,28 @@ python test_analyzer.py --benchmark
 
 See the [testing guide](docs/TESTING.md) for validation cases, expected outputs and interpretation.
 
+## Metasploit-assisted lab
+
+**Completed on 22 December 2026 · isolated Kali Linux loopback lab**
+
+Metasploit was used as an optional external traffic generator for HTTP service-version detection on the project's local web server. It is not a dependency of the analyzer and no exploitation or payload execution was performed.
+
+| Evidence | Observed result |
+| --- | --- |
+| Metasploit module | `auxiliary/scanner/http/http_version` |
+| Local endpoint | `127.0.0.1:8000` |
+| Detected service | `SimpleHTTP/0.6 Python/3.14.10` |
+| Analyzer status | Completed |
+| Captured TCP packet records | 46 |
+| Captured bytes | 4,786 |
+| Observed packet time span | 90.67877 s |
+| Average packet size / rate | 104.04 B / 0.51 packets/s |
+| Alerts / port-review packets | 0 / 0 |
+
+The supplied console output, sample packet CSV, header-only alert CSV and JSON summary support these reported results. A zero-alert outcome is consistent with this small, non-exploit exercise. The sample CSV contains service-port hints and TCP flags but not decoded HTTP application messages; repeated loopback observations may occur. The full capture and exact attribution of every packet to Metasploit were not independently verified.
+
+[Read the complete lab guide and evidence verification](docs/METASPLOIT_LAB.md).
+
 ## Repository structure
 
 | Path | Role |
@@ -151,6 +176,7 @@ Generated captures and logs remain local and are excluded by `.gitignore`. See [
 
 - [Usage and troubleshooting](docs/USAGE.md)
 - [Testing and validation](docs/TESTING.md)
+- [Metasploit-assisted local lab and observed results](docs/METASPLOIT_LAB.md)
 - [Project structure and ten-step learning path](docs/PROJECT_STRUCTURE.md)
 - [Original project report (PDF)](Network_Traffic_Analyzer%2001.pdf)
 - [Security and responsible-use guidelines](SECURITY.md)
@@ -162,6 +188,7 @@ Generated captures and logs remain local and are excluded by `.gitignore`. See [
 | Python 3 + Scapy | Packet processing and rule engine |
 | Wireshark | Independent traffic inspection and validation |
 | Matplotlib | Traffic visualization |
+| Metasploit Framework (optional) | Authorized loopback HTTP service detection for practical traffic validation; not a runtime dependency |
 | Kali Linux | Original development environment |
 | VS Code | Source code editing |
 | Git + GitHub | Version control and private portfolio |

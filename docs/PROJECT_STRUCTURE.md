@@ -26,11 +26,13 @@ network-traffic-analyzer/
 │   └── index.html
 ├── assets/
 │   ├── banner.svg
-│   └── tech-stack.svg
+│   ├── tech-stack.svg
+│   └── metasploit-badge.svg
 └── docs/
     ├── USAGE.md
     ├── TESTING.md
-    └── PROJECT_STRUCTURE.md
+    ├── PROJECT_STRUCTURE.md
+    └── METASPLOIT_LAB.md
 ```
 
 The current v4.0 analyzer is available through both `network_analyzer_v4.py` and `main.py`. They were identical in the reviewed source. Earlier versions preserve the project's learning progression. Tests import `network_analyzer_v4.py` and invoke root-level lab scripts, so those files retain their original paths.
@@ -53,6 +55,8 @@ The current v4.0 analyzer is available through both `network_analyzer_v4.py` and
 | 10 | Final assessment and portfolio |
 
 The original [project report](../Network_Traffic_Analyzer%2001.pdf) remains part of the repository.
+
+**Optional extension (22 December 2026):** [Metasploit-assisted local traffic validation](METASPLOIT_LAB.md) is documented separately from the original ten-step project and does not change the analyzer or dependencies.
 
 ## Maintenance conventions
 
