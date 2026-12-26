@@ -1,140 +1,183 @@
-# Network Traffic Analyzer v4.0
+# Network Traffic Analyzer v9.0.0
 
-![Network Traffic Analyzer — cybersecurity, packet analysis and anomaly detection](assets/banner.svg)
+[![Version](https://img.shields.io/badge/Release-v9.0.0-7C3AED?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Scapy](https://img.shields.io/badge/Scapy-2.8.0-2E8B57?style=for-the-badge)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Wireshark](https://img.shields.io/badge/Wireshark-Validation-1679A7?style=for-the-badge&logo=wireshark&logoColor=white)
+![Kali Linux](https://img.shields.io/badge/Kali_Linux-Lab-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-22_passed%20%7C%205_skipped-CA8A04?style=for-the-badge)
 
-![Python 3, Scapy, Wireshark, Kali Linux, Matplotlib and version 4.0](assets/tech-stack.svg)
+**Project 01 · Network Defense & Security Research**  
+Developed by [AiMuzu](https://github.com/AiMuzu) — Sayyid Mohammed Muzakir.
 
-[![Metasploit — local lab validation](assets/metasploit-badge.svg)](docs/METASPLOIT_LAB.md)
+A modular, Python-based **passive network traffic analysis and security investigation tool**. Version 9 adds directional-flow aggregation, seven configurable detection rules, SQLite session storage, a local SOC-style dashboard, and integrity-checked exports while preserving the original v4.0 laboratory workflow.
 
-A Python-based **network security learning and traffic analysis tool** that captures packet metadata, identifies rule-based anomalies, and produces structured reports for investigation in an authorized laboratory.
+> **Release status:** [v9.0.0](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0) has been published on GitHub. The recorded automated validation is 22 passed, 5 skipped, 0 failed; real capture, PCAPNG and further environment-specific validation remain outstanding. This is an educational tool, not a production IDS.
 
-**Project 01 · Network Defense & Security Research**
-
-[Quick start](#quick-start) · [Features](#features) · [Detection rules](#detection-rules) · [Testing](#testing) · [Metasploit lab](#metasploit-assisted-lab) · [Documentation](#documentation)
+[Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Detection rules](#detection-rules) · [Testing](#testing) · [Metasploit lab](#metasploit-assisted-lab) · [Documentation](#documentation)
 
 ## Project objectives
 
-- Understand how Ethernet, IP, TCP, UDP, ICMP, ARP and selected application protocols appear in captured traffic.
-- Recognize service-port hints, TCP flags, and patterns that warrant further investigation.
-- Compare Python/Scapy analysis with Wireshark observations.
-- Produce reproducible CSV and JSON reports and visualize session statistics.
-- Build practical skills in testing, troubleshooting, and cybersecurity reporting.
+- Inspect authorized network traffic and identify protocols, ports, flow patterns and service hints.
+- Detect suspicious patterns using explainable, tunable rules rather than treating alerts as confirmed attacks.
+- Correlate packet metadata, directional flows and alerts in a local investigation session.
+- Compare observations with Wireshark and retain reproducible evidence for cybersecurity learning.
+- Preserve the historical v1–v4 code and verified laboratory exercises.
 
 ## Features
 
-| Capability | Description |
+| Capability | Version 9 |
 | --- | --- |
-| Packet capture | Authorized live interface or offline PCAP/PCAPNG analysis |
-| Protocol analysis | IPv4, IPv6, TCP, UDP, ICMP, ICMPv6 and ARP; DNS/HTTP metadata when decoded |
-| Port analysis | Source/destination ports, TCP flags, port classes, service hints and review flags |
-| Anomaly detection | Rolling-window rules for distinct destination ports, initial SYNs and high packet rates |
-| Evidence logging | Per-session packet metadata, alerts and JSON summary |
-| Visualization | Protocol distribution, top source addresses and alert distribution with Matplotlib |
-| Reproducible testing | Synthetic offline traffic, unit/functional tests and a detector-only benchmark |
-| Optional Metasploit lab | Non-exploit HTTP service detection against a local web server, with analyzer report verification |
+| Capture and replay | Explicit authorized live interface or local PCAP/PCAPNG input |
+| Protocol analysis | IPv4, IPv6, TCP, UDP, ICMP, ICMPv6, ARP, DNS and HTTP metadata when decoded |
+| Port analysis | Source/destination ports, service hints, port classes and policy review |
+| Flow analysis | Directional five-tuple aggregation with packet counts, bytes and first/last timestamps |
+| Detection engine | Seven configurable heuristics, severity, cooldown and bounded detector state |
+| Evidence storage | Private per-session SQLite database and structured CSV/JSON output |
+| Dashboard | Offline HTML summary with protocol distribution, alert counts, top sources and flows |
+| Integrity | SHA-256 manifest for six session artifacts; local verification command |
+| Safe demonstration | Synthetic metadata without network transmission |
+| Legacy compatibility | Original v4 scripts, chart generator, test suite and lab documentation retained |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Authorized live interface"] --> D["Scapy capture adapter"]
+    B["Authorized PCAP / PCAPNG"] --> D
+    C["Synthetic demo"] --> E["Normalized metadata"]
+    D --> E
+    E --> F["Rolling-window detection"]
+    E --> G["Directional flow aggregation"]
+    F --> H["Private SQLite session"]
+    G --> H
+    E --> H
+    H --> I["Packet, alert and flow CSV"]
+    H --> J["Summary JSON"]
+    H --> K["Offline HTML dashboard"]
+    I --> L["SHA-256 manifest"]
+    J --> L
+    K --> L
+    H --> L
+```
+
+The packet adapter returns metadata rather than persisting payloads. IP addresses and traffic metadata can still be sensitive; keep actual session outputs local.
 
 ## Quick start
 
-Run these commands in a terminal from an authorized Linux lab (Kali Linux is the original development environment).
+### 1. Install on Kali Linux or a compatible Linux lab
 
 ```bash
 git clone https://github.com/AiMuzu/network-traffic-analyzer.git
 cd network-traffic-analyzer
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python3 -m venv .venv-v9
+source .venv-v9/bin/activate
+python -m pip install -r requirements-v9.txt
+python -m nta9 --version
 ```
 
-This is a private repository; GitHub access is required to clone it.
+Expected version: `9.0.0`. Python 3.12.16 was used for recorded core validation; verify compatibility with your own Python version.
 
-### 1. Generate an offline lab capture
+### 2. Run a safe synthetic demonstration
 
 ```bash
-python anomaly_lab.py
+python -m nta9 demo
+SESSION=$(ls -td logs-v9/nta9-* | head -1)
+python -m nta9 verify "$SESSION"
+xdg-open "$SESSION/dashboard.html"
 ```
 
-### 2. Analyze synthetic traffic
+The demo sends no network traffic. It produces a deterministic synthetic session using documentation-range addresses.
+
+### 3. Replay an authorized capture
 
 ```bash
-python network_analyzer_v4.py --read captures/anomaly_lab.pcap --count 200 --quiet
+python -m nta9 capture --read /path/to/authorized.pcap --count 10000
 ```
 
-The lab creates 152 synthetic packets without sending network traffic. A count of 200 permits all 152 to be processed (the analyzer's default limit is 20).
+### 4. Analyze authorized live traffic
 
-### 3. View results
-
-The analyzer prints the exact session directory, for example `logs/session-abc123`.
-
-| Output | Contents |
-| --- | --- |
-| `packets.csv` | Packet metadata, ports, flags and application/service hints |
-| `alerts.csv` | Rule, timestamp, endpoints and explanation |
-| `summary.json` | Counts, duration, top endpoints and alert statistics |
-
-To generate charts, replace `<session-directory>` with the actual session directory printed by the analyzer:
+Identify interfaces with `ip -br link`. Use only a permitted interface. The example uses Linux loopback rather than a shared network:
 
 ```bash
-python visualize.py "logs/<session-directory>/summary.json"
+sudo "$PWD/.venv-v9/bin/python" -m nta9 capture --iface lo \
+  --confirm-authorized --count 1000 --timeout 60 --out /var/tmp/nta9-local
 ```
 
-For authorized live monitoring, CLI flags, additional labs and troubleshooting, see the [usage guide](docs/USAGE.md).
+Live capture can require elevated privileges. Prefer offline replay and least privilege, and protect any root-owned session results.
 
-## How it works
-
-```mermaid
-flowchart LR
-    A["PCAP or authorized interface"] --> B["Scapy packet capture"]
-    B --> C["Metadata extraction"]
-    C --> D["Rule-based detector"]
-    C --> E["Session statistics"]
-    C --> F["packets.csv"]
-    D --> G["alerts.csv"]
-    D --> E
-    E --> H["summary.json"]
-    H --> I["Matplotlib charts"]
-```
-
-Packets are processed with Scapy's capture storage disabled. The analyzer writes metadata rather than packet payloads; report metadata can still be sensitive.
+See [the detailed v9 upgrade and usage guide](README_V9.md) for options and additional setup guidance.
 
 ## Detection rules
 
-| Rule | Default threshold (10-second window) |
-| --- | --- |
-| `PORT_SCAN` | 10 distinct destination TCP ports for the same source/destination pair, from initial SYN packets |
-| `EXCESS_SYN` | 20 initial TCP SYN packets from one source |
-| `HIGH_RATE` | 100 IP packets from one source |
+| Rule | Default trigger | Severity |
+| --- | --- | --- |
+| `PORT_SCAN` | 10 distinct destination TCP ports for a source/destination pair, based on initial SYN packets within 10 s | High |
+| `EXCESS_SYN` | 20 initial TCP SYN packets from one source within 10 s | Medium |
+| `HIGH_RATE` | 100 IP packets from one source within 10 s | Medium |
+| `HOST_FANOUT` | 15 distinct TCP SYN destination hosts from one source within 10 s | Medium |
+| `DNS_NXDOMAIN_SPIKE` | 8 NXDOMAIN responses to a client within 10 s | Medium |
+| `ARP_MAPPING_CHANGE` | Observed change in an IP address's ARP sender MAC mapping | Medium |
+| `REVIEW_PORT` | Destination port matches the configured review list | Low |
 
-Alerts are suppressed for the same rule/key during a 30-second cooldown by default. Thresholds can be adjusted using CLI arguments. These are **heuristics**, not proof of malicious activity; compare alerts with baseline traffic and independent evidence.
+The default cooldown is 30 seconds. These rules are configurable; legitimate bursts, service discovery and address changes can produce alerts. Port hints do not prove application identity. Tune the thresholds against authorized baseline traffic.
+
+## Session outputs
+
+| File | Purpose |
+| --- | --- |
+| `packets.csv` | Normalized packet metadata, ports, flags, service hints and review matches |
+| `alerts.csv` | Timestamp, alert rule, severity, endpoints and explanation |
+| `flows.csv` | Per-direction packet counts, byte totals and timestamps |
+| `session.sqlite3` | Packet, alert and flow tables for local investigation |
+| `summary.json` | Session status, time range, protocol statistics, alert counts and thresholds |
+| `dashboard.html` | Offline visual summary; no server or external assets required |
+| `checksums.sha256` | SHA-256 hashes of the six session artifacts |
+
+The manifest verifies changes relative to recorded local hashes; it is **not a digital signature** and does not establish authenticity if the manifest is also modified.
 
 ## Testing
 
-Run the included offline tests:
-
 ```bash
-python -m unittest -v test_analyzer
+python -m unittest discover -s tests -p 'test_v9.py' -v
 ```
 
-Expected results from the deterministic synthetic lab and existing functional test assertions:
+### Recorded v9 automated validation
 
-| Metric | Expected |
+| Result | Count |
 | --- | ---: |
-| Total packets | 152 |
-| TCP packets | 42 |
-| UDP packets | 110 |
-| Captured bytes | 6,888 |
-| Rule alerts | 3 (one per rule) |
+| Passed | 22 |
+| Skipped | 5 |
+| Failed | 0 |
+| Total discovered | 27 |
 
-These values describe the synthetic test fixture, not a live network or a newly measured benchmark.
+The five skipped cases cover Scapy TCP/DNS decoding, IPv6 extension header handling, ICMPv6 decoding and offline PCAP replay. Interface initialization was blocked in the original test environment. They must still be validated on a suitable local system.
 
-Run the optional detector-only performance measurement:
+### Recorded synthetic demo
 
-```bash
-python test_analyzer.py --benchmark
-```
+| Metric | Observed |
+| --- | ---: |
+| Packet records | 25 |
+| Captured bytes (synthetic) | 1,666 |
+| Directional flows | 16 |
+| Alerts | 4 |
+| Artifact checksums verified | 6/6 |
 
-See the [testing guide](docs/TESTING.md) for validation cases, expected outputs and interpretation.
+| Protocol | Records |
+| --- | ---: |
+| TCP | 13 |
+| UDP | 9 |
+| ARP | 2 |
+| ICMPv6 | 1 |
+
+The four synthetic alerts were `PORT_SCAN`, `REVIEW_PORT`, `DNS_NXDOMAIN_SPIKE` and `ARP_MAPPING_CHANGE`. These results are not measurements of a live network or production detection accuracy.
+
+See [TEST_REPORT_V9.md](TEST_REPORT_V9.md) for the recorded evidence and outstanding validation.
 
 ## Metasploit-assisted lab
+
+> Historical v4.0 laboratory validation (retained separately from v9 results).
 
 **Completed on 22 December 2026 · isolated Kali Linux loopback lab**
 
@@ -156,47 +199,98 @@ The supplied console output, sample packet CSV, header-only alert CSV and JSON s
 
 [Read the complete lab guide and evidence verification](docs/METASPLOIT_LAB.md).
 
+## Version evolution
+
+| Milestone | Design focus |
+| --- | --- |
+| v1–v4 | Original packet analysis, protocol classification, anomaly detection, CSV/JSON reports and Matplotlib visualization |
+| v5 | Modular packet normalization |
+| v6 | SQLite and directional-flow aggregation |
+| v7 | Expanded configurable detection rules |
+| v8 | Offline dashboard and checksums |
+| v9.0.0 | Integrated CLI, private session storage, reporting and validation |
+
+Versions 5–8 are design milestones grouped into the v9 upgrade, not separate published releases.
+
 ## Repository structure
 
-| Path | Role |
-| --- | --- |
-| [network_analyzer_v4.py](network_analyzer_v4.py), [main.py](main.py) | Current v4.0 analyzer entry points |
-| `main_v1.py` – `main_v3.py` | Earlier learning versions retained for reference |
-| [anomaly_lab.py](anomaly_lab.py), [dns_lab.py](dns_lab.py), [port_lab.py](port_lab.py) | Offline synthetic training fixtures |
-| [test_analyzer.py](test_analyzer.py) | Unit/functional tests and benchmark |
-| [visualize.py](visualize.py) | Chart generator |
-| [lab-web/](lab-web/) | Local web lab |
-| [requirements.txt](requirements.txt) | Pinned Python dependencies |
-| [docs/](docs/) | Usage, testing and learning-path documentation |
-| [assets/](assets/) | Repository-owned visual assets |
+```text
+network-traffic-analyzer/
+├── nta9/
+│   ├── __init__.py       # Version identifier
+│   ├── __main__.py       # CLI
+│   ├── capture.py        # Scapy adapter
+│   ├── core.py           # Packet metadata and detectors
+│   └── storage.py        # SQLite, exports and dashboard
+├── tests/
+│   └── test_v9.py        # v9 automated tests
+├── network_analyzer_v4.py
+├── main.py, main_v1.py, main_v2.py, main_v3.py
+├── anomaly_lab.py, dns_lab.py, port_lab.py
+├── test_analyzer.py
+├── visualize.py
+├── docs/
+├── assets/
+├── lab-web/
+├── README.md
+├── README_V9.md
+├── TEST_REPORT_V9.md
+├── requirements-v9.txt
+├── requirements.txt
+└── SECURITY.md
+```
 
-Generated captures and logs remain local and are excluded by `.gitignore`. See [repository organization](docs/PROJECT_STRUCTURE.md) for the complete map.
+## Legacy v4.0 workflow
+
+The historical versions and lab scripts remain intact. The original v4 environment uses its own dependencies and commands:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python anomaly_lab.py
+python network_analyzer_v4.py --read captures/anomaly_lab.pcap --count 200 --quiet
+python -m unittest -v test_analyzer
+```
+
+The original synthetic v4 fixture contains 152 packets (42 TCP and 110 UDP), 6,888 bytes and three expected rule alerts. Run `python test_analyzer.py --benchmark` for the optional detector-only benchmark, and `python visualize.py` with the generated summary path to create charts.
+
+![Legacy v4.0 project banner](assets/banner.svg)
+
+[Original v4 README in Git history](https://github.com/AiMuzu/network-traffic-analyzer/blob/4fa50a93ab7057b0d17f4427d260d47f31e358f5/README.md) · [Legacy technology badge](assets/tech-stack.svg)
+
+## Technology stack
+
+| Technology | Role |
+| --- | --- |
+| Python | CLI, rule engine, report generation and tests |
+| Scapy | Authorized capture and packet decoding |
+| SQLite | Local structured session storage |
+| HTML / CSS | Offline investigation dashboard |
+| Wireshark | Independent packet analysis and validation |
+| Matplotlib | Original v4 chart generation |
+| Metasploit Framework | Optional authorized local lab service detection |
+| Kali Linux | Original development environment |
+| Git, GitHub | Version control and portfolio |
 
 ## Documentation
 
-- [Usage and troubleshooting](docs/USAGE.md)
-- [Testing and validation](docs/TESTING.md)
-- [Metasploit-assisted local lab and observed results](docs/METASPLOIT_LAB.md)
+- [v9 installation, configuration and usage](README_V9.md)
+- [v9 recorded automated validation](TEST_REPORT_V9.md)
+- [Original v4 usage and troubleshooting](docs/USAGE.md)
+- [Original v4 testing and validation](docs/TESTING.md)
+- [Metasploit-assisted local lab evidence](docs/METASPLOIT_LAB.md)
 - [Project structure and ten-step learning path](docs/PROJECT_STRUCTURE.md)
 - [Original project report (PDF)](Network_Traffic_Analyzer%2001.pdf)
 - [Security and responsible-use guidelines](SECURITY.md)
 
-## Technology stack
+## Responsible use and limitations
 
-| Tool | Purpose |
-| --- | --- |
-| Python 3 + Scapy | Packet processing and rule engine |
-| Wireshark | Independent traffic inspection and validation |
-| Matplotlib | Traffic visualization |
-| Metasploit Framework (optional) | Authorized loopback HTTP service detection for practical traffic validation; not a runtime dependency |
-| Kali Linux | Original development environment |
-| VS Code | Source code editing |
-| Git + GitHub | Version control and private portfolio |
-| VirtualBox | Optional isolated virtual laboratory |
+Use only on networks, interfaces and captures you own or have explicit authorization to analyze. This tool is passive and educational; it does not perform exploitation, automatic blocking, TLS decryption, threat-intelligence lookups or AI/ML analysis.
 
-## Responsible use
+Keep `logs-v9/`, `.venv-v9/`, real capture files, databases, secrets and unredacted screenshots out of Git. Ensure local ignore rules cover them before staging files. The GitHub repository and published release are public.
 
-Use this project only on networks, interfaces and capture files you own or have explicit authorization to analyze. Start with the offline lab. Keep real captures, reports containing network identifiers, and secrets out of Git. This is an educational analyzer, not a production IDS or an automated blocking system.
+---
 
-**Maintainer:** [AiMuzu](https://github.com/AiMuzu) · Sayyid Mohammed Muzakir
-
+**Maintainer:** [AiMuzu](https://github.com/AiMuzu) · Sayyid Mohammed Muzakir  
+**Project 01 | Network Defense & Security Research**
