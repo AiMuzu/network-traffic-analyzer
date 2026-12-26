@@ -1,0 +1,72 @@
+name: Network Traffic Analyzer v9 - automated tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'nta9/**'
+      - 'tests/test_v9.py'
+      - 'requirements-v9.txt'
+      - '.github/workflows/v9-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'nta9/**'
+      - 'tests/test_v9.py'
+      - 'requirements-v9.txt'
+      - '.github/workflows/v9-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-v9:
+    name: Python ${{ matrix.python-version }} - v9 test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.14']
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Scapy
+        run: python -m pip install -r requirements-v9.txt
+
+      - name: Verify version
+        run: python -m nta9 --version
+
+      - name: Run complete test suite (no silent skips)
+        run: |
+          python - <<'PY'
+          import os
+          import platform
+          import sys
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_v9.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          skipped = len(result.skipped)
+          failures = len(result.failures)
+          errors = len(result.errors)
+          passed = result.testsRun - skipped - failures - errors
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"### v9 automated validation — Python {platform.python_version()}\n\n")
+              summary.write(f"| Discovered | Passed | Skipped | Failures | Errors |\n")
+              summary.write(f"| ---: | ---: | ---: | ---: | ---: |\n")
+              summary.write(f"| {result.testsRun} | {passed} | {skipped} | {failures} | {errors} |\n")
+              summary.write("\nSynthetic and offline tests only. Live capture is not performed in CI.\n")
+          if result.testsRun < 27 or skipped or not result.wasSuccessful():
+              sys.exit("Complete validation requires at least 27 tests, zero skips, and zero failures/errors.")
+          PY
