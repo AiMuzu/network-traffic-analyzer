@@ -6,14 +6,15 @@
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Wireshark](https://img.shields.io/badge/Wireshark-Validation-1679A7?style=for-the-badge&logo=wireshark&logoColor=white)
 ![Kali Linux](https://img.shields.io/badge/Kali_Linux-Lab-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-22_passed%20%7C%205_skipped-CA8A04?style=for-the-badge)
+[![Tests](https://img.shields.io/badge/Tests-27%2F27_passed-16A34A?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/actions/runs/52012005571)
+[![CI](https://github.com/AiMuzu/network-traffic-analyzer/actions/workflows/v9-tests.yml/badge.svg?branch=main)](https://github.com/AiMuzu/network-traffic-analyzer/actions/workflows/v9-tests.yml)
 
 **Project 01 · Network Defense & Security Research**  
 Developed by [AiMuzu](https://github.com/AiMuzu) — Sayyid Mohammed Muzakir.
 
 A modular, Python-based **passive network traffic analysis and security investigation tool**. Version 9 adds directional-flow aggregation, seven configurable detection rules, SQLite session storage, a local SOC-style dashboard, and integrity-checked exports while preserving the original v4.0 laboratory workflow.
 
-> **Release status:** [v9.0.0](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0) has been published on GitHub. The recorded automated validation is 22 passed, 5 skipped, 0 failed; real capture, PCAPNG and further environment-specific validation remain outstanding. This is an educational tool, not a production IDS.
+> **Release status:** [v9.0.0](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0) has been published on GitHub. The v9 automated suite passed all 27 tests on GitHub Actions with Python 3.12 and 3.14 (zero skipped or failed); real live capture, PCAPNG and further environment-specific validation remain outstanding. This is an educational tool, not a production IDS.
 
 [Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Detection rules](#detection-rules) · [Testing](#testing) · [Metasploit lab](#metasploit-assisted-lab) · [Documentation](#documentation)
 
@@ -77,7 +78,7 @@ python -m pip install -r requirements-v9.txt
 python -m nta9 --version
 ```
 
-Expected version: `9.0.0`. Python 3.12.16 was used for recorded core validation; verify compatibility with your own Python version.
+Expected version: `9.0.0`. The automated suite has passed on Python 3.12 and 3.14 in GitHub Actions; verify live capture permissions on your local system.
 
 ### 2. Run a safe synthetic demonstration
 
@@ -143,16 +144,16 @@ The manifest verifies changes relative to recorded local hashes; it is **not a d
 python -m unittest discover -s tests -p 'test_v9.py' -v
 ```
 
-### Recorded v9 automated validation
+### Verified v9 automated validation
 
-| Result | Count |
-| --- | ---: |
-| Passed | 22 |
-| Skipped | 5 |
-| Failed | 0 |
-| Total discovered | 27 |
+| Environment | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Python 3.12 (GitHub Actions) | 27/27 | 0 | 0 |
+| Python 3.14 (GitHub Actions) | 27/27 | 0 | 0 |
 
-The five skipped cases cover Scapy TCP/DNS decoding, IPv6 extension header handling, ICMPv6 decoding and offline PCAP replay. Interface initialization was blocked in the original test environment. They must still be validated on a suitable local system.
+[CI run #1 — complete successful verification](https://github.com/AiMuzu/network-traffic-analyzer/actions/runs/52012005571). The five previously skipped Scapy tests (TCP/DNS decoding, IPv6 extension headers, ICMPv6 and offline PCAP replay) all passed in both environments. The workflow checks that no tests are silently skipped. The same 27 unique tests were run in each matrix job; the assessment score is 27/27, not 54/27.
+
+The initial environment recorded 22 passed and 5 skipped; that historical result is retained in the test report. Both CI jobs emitted non-fatal Scapy MAC-resolution permissions warnings while building synthetic Ethernet fixtures. No live capture was performed by CI. Real PCAPNG and authorized live capture, performance validation and local permissions still need independent practical checks.
 
 ### Recorded synthetic demo
 
