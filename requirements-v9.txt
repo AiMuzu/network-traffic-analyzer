@@ -1,0 +1,2 @@
+# Scapy is needed for offline PCAP and live capture; demo and core use standard Python.
+scapy==2.8.0
