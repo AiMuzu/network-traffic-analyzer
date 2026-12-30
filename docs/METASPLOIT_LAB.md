@@ -24,7 +24,7 @@ flowchart LR
 
 ## Reproduce the exercise
 
-Use the repository root for these commands. The existing dependency environment must be installed. Metasploit Framework and Wireshark are optional external tools; they are not imported by the Python analyzer.
+Use `legacy/v4/` as the working directory for these historical v4 commands (enter it from the repository root with `cd legacy/v4`). The existing dependency environment must be installed. Metasploit Framework and Wireshark are optional external tools; they are not imported by the Python analyzer.
 
 ### 1. Start the loopback server
 
@@ -61,7 +61,7 @@ Confirm the endpoint is loopback, `SSL` is false and `THREADS` is 1. Do not run 
 
 ### 3. Start the analyzer
 
-In terminal 3, from the repository root:
+In terminal 3, from the `legacy/v4/` directory:
 
 ```bash
 sudo ./.venv/bin/python network_analyzer_v4.py \
@@ -89,7 +89,7 @@ Wait for completion and for the analyzer to finish, either at its packet limit o
 
 ### 5. Inspect generated reports
 
-From a regular terminal at the repository root:
+From a regular terminal at the `legacy/v4/` directory:
 
 ```bash
 ls -lt logs/metasploit-lab/

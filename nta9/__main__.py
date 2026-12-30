@@ -1,6 +1,7 @@
 """CLI for the v9 overlay."""
 import argparse
 import hashlib
+import re
 from pathlib import Path
 import sys
 from . import __version__
@@ -19,10 +20,13 @@ def positive(value):
 
 def verify(folder):
     folder = Path(folder)
+    manifest = folder / "checksums.sha256"
+    if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4096:
+        raise ValueError("missing, unsafe, or oversized checksum manifest")
     recorded = {}
-    for line in (folder / "checksums.sha256").read_text(encoding="utf-8").splitlines():
+    for line in manifest.read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
-        if name not in ARTIFACTS or name in recorded or len(digest) != 64:
+        if name not in ARTIFACTS or name in recorded or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("invalid checksum manifest")
         recorded[name] = digest
     if set(recorded) != ARTIFACTS:

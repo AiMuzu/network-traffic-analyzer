@@ -1,5 +1,4 @@
 """Private per-session SQLite database, exports and offline HTML dashboard."""
-from collections import Counter
 import csv
 import hashlib
 import html
@@ -17,12 +16,14 @@ FLOW_FIELDS = ("src", "dst", "protocol", "sport", "dport", "packets", "bytes", "
 class Session:
     def __init__(self, out, config, mode):
         parent = Path(out)
-        parent.mkdir(parents=True, exist_ok=True)
+        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.folder = Path(tempfile.mkdtemp(prefix="nta9-", dir=parent))
         self.mode = mode
         self.config = config
         self.detector = Detector(config)
-        self.db = sqlite3.connect(self.folder / "session.sqlite3")
+        database = self.folder / "session.sqlite3"
+        self.db = sqlite3.connect(database)
+        database.chmod(0o600)
         self.db.executescript("""
             CREATE TABLE packets (timestamp_utc TEXT, src TEXT, dst TEXT, protocol TEXT,
                 sport INTEGER, dport INTEGER, size INTEGER, flags INTEGER, application TEXT, dns_rcode INTEGER,
@@ -91,6 +92,9 @@ class Session:
                 with (self.folder / name).open("rb") as source:
                     digest = hashlib.file_digest(source, "sha256").hexdigest()
                 f.write(f"{digest}  {name}\n")
+        # Private files remain private even if copied independently from the session directory.
+        for name in (*files, "checksums.sha256"):
+            (self.folder / name).chmod(0o600)
         return summary
 
 
@@ -109,7 +113,7 @@ def dashboard(s, flows, recent):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Network Traffic Analyzer 9.0.0</title><style>
+<title>Network Traffic Analyzer {esc(__version__)}</title><style>
 *{{box-sizing:border-box}}body{{background:#0a131d;color:#daf1f5;font:15px system-ui,sans-serif;margin:0}}
 main{{max-width:1280px;margin:auto;padding:32px 22px}}h1{{margin:0;font-size:clamp(24px,4vw,40px)}}h2{{font-size:19px;margin-top:0}}
 .sub{{color:#9bb8c4;line-height:1.65}}.metrics,.panels{{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:22px 0}}
@@ -117,7 +121,7 @@ main{{max-width:1280px;margin:auto;padding:32px 22px}}h1{{margin:0;font-size:cla
 .metric strong{{font-size:32px;display:block;margin-top:10px;color:#67e8cc}}.barrow{{display:grid;grid-template-columns:140px 1fr 45px;align-items:center;gap:10px;margin:12px 0}}
 progress{{accent-color:#41cebd;width:100%;height:13px}}section{{margin-bottom:16px}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;font-size:13px}}
 th,td{{text-align:left;padding:12px 10px;border-bottom:1px solid #294552;white-space:nowrap}}th{{color:#83dfcd}}footer{{color:#a5c2ce;font-size:13px;line-height:1.5}}
-</style></head><body><main><h1>Network Traffic Analyzer <span style="color:#67e8cc">9.0.0</span></h1>
+</style></head><body><main><h1>Network Traffic Analyzer <span style="color:#67e8cc">{esc(__version__)}</span></h1>
 <p class="sub">Session: {esc(s["mode"])} · {esc(s["status"])} | {esc(s["first_seen"])} — {esc(s["last_seen"])}</p>
 <div class="metrics">{cards}</div><div class="panels"><section><h2>Protocol distribution</h2>{bars(s["protocol_counts"])}</section>
 <section><h2>Alert categories</h2>{bars(s["alert_counts"])}</section></div>

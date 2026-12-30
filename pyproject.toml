@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aimuzu-network-traffic-analyzer"
+dynamic = ["version"]
+description = "Passive network traffic metadata analysis and educational detection toolkit"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["scapy==2.8.0"]
+
+[project.urls]
+Repository = "https://github.com/AiMuzu/network-traffic-analyzer"
+
+[project.scripts]
+nta9 = "nta9.__main__:main"
+
+[tool.setuptools]
+packages = ["nta9"]
+
+[tool.setuptools.dynamic]
+version = {attr = "nta9.__version__"}

@@ -1,12 +1,13 @@
-# Network Traffic Analyzer v9.0.0
+# Network Traffic Analyzer v9.0.1
 
-[![Version](https://img.shields.io/badge/Release-v9.0.0-7C3AED?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0)
+![Version](https://img.shields.io/badge/Source-v9.0.1-7C3AED?style=for-the-badge)
+[![Release](https://img.shields.io/badge/Published-v9.0.0-475569?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Scapy](https://img.shields.io/badge/Scapy-2.8.0-2E8B57?style=for-the-badge)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Wireshark](https://img.shields.io/badge/Wireshark-Validation-1679A7?style=for-the-badge&logo=wireshark&logoColor=white)
 ![Kali Linux](https://img.shields.io/badge/Kali_Linux-Lab-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
-[![Tests](https://img.shields.io/badge/Tests-27%2F27_passed-16A34A?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/actions/runs/52012005571)
+[![Baseline](https://img.shields.io/badge/v9.0.0_baseline-27%2F27_passed-16A34A?style=for-the-badge)](https://github.com/AiMuzu/network-traffic-analyzer/actions/runs/52012005571)
 [![CI](https://github.com/AiMuzu/network-traffic-analyzer/actions/workflows/v9-tests.yml/badge.svg?branch=main)](https://github.com/AiMuzu/network-traffic-analyzer/actions/workflows/v9-tests.yml)
 
 **Project 01 · Network Defense & Security Research**  
@@ -14,7 +15,7 @@ Developed by [AiMuzu](https://github.com/AiMuzu) — Sayyid Mohammed Muzakir.
 
 A modular, Python-based **passive network traffic analysis and security investigation tool**. Version 9 adds directional-flow aggregation, seven configurable detection rules, SQLite session storage, a local SOC-style dashboard, and integrity-checked exports while preserving the original v4.0 laboratory workflow.
 
-> **Release status:** [v9.0.0](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0) has been published on GitHub. The v9 automated suite passed all 27 tests on GitHub Actions with Python 3.12 and 3.14 (zero skipped or failed); real live capture, PCAPNG and further environment-specific validation remain outstanding. This is an educational tool, not a production IDS.
+> **Source version:** v9.0.1 maintenance update. [v9.0.0](https://github.com/AiMuzu/network-traffic-analyzer/releases/tag/v9.0.0) remains the published release. v9.0.0 passed all 27 automated tests on Python 3.12 and 3.14. Check the [CI workflow](https://github.com/AiMuzu/network-traffic-analyzer/actions/workflows/v9-tests.yml) for verification of the expanded v9.0.1 suite. Live capture on a local authorized interface remains a separate practical check. This is an educational tool, not a production IDS.
 
 [Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Detection rules](#detection-rules) · [Testing](#testing) · [Metasploit lab](#metasploit-assisted-lab) · [Documentation](#documentation)
 
@@ -74,11 +75,13 @@ git clone https://github.com/AiMuzu/network-traffic-analyzer.git
 cd network-traffic-analyzer
 python3 -m venv .venv-v9
 source .venv-v9/bin/activate
-python -m pip install -r requirements-v9.txt
+python -m pip install .
+nta9 --version
+# The original module invocation also works:
 python -m nta9 --version
 ```
 
-Expected version: `9.0.0`. The automated suite has passed on Python 3.12 and 3.14 in GitHub Actions; verify live capture permissions on your local system.
+Expected source version: `9.0.1`. Verify the latest CI result and live capture permissions on your local system.
 
 ### 2. Run a safe synthetic demonstration
 
@@ -124,6 +127,14 @@ See [the detailed v9 upgrade and usage guide](README_V9.md) for options and addi
 
 The default cooldown is 30 seconds. These rules are configurable; legitimate bursts, service discovery and address changes can produce alerts. Port hints do not prove application identity. Tune the thresholds against authorized baseline traffic.
 
+## Maintenance and benchmark
+
+```bash
+python -m nta9.benchmark --packets 50000
+```
+
+This reports detector-only synthetic processing throughput, not live-capture or SQLite throughput. Compare results on the same machine and Python version. Configuration rejects combinations whose combined bounded-state budget exceeds 5,000,000 entries. Completed session artifacts use owner-only file permissions on Linux.
+
 ## Session outputs
 
 | File | Purpose |
@@ -144,7 +155,7 @@ The manifest verifies changes relative to recorded local hashes; it is **not a d
 python -m unittest discover -s tests -p 'test_v9.py' -v
 ```
 
-### Verified v9 automated validation
+### Verified v9.0.0 baseline
 
 | Environment | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
@@ -153,7 +164,7 @@ python -m unittest discover -s tests -p 'test_v9.py' -v
 
 [CI run #1 — complete successful verification](https://github.com/AiMuzu/network-traffic-analyzer/actions/runs/52012005571). The five previously skipped Scapy tests (TCP/DNS decoding, IPv6 extension headers, ICMPv6 and offline PCAP replay) all passed in both environments. The workflow checks that no tests are silently skipped. The same 27 unique tests were run in each matrix job; the assessment score is 27/27, not 54/27.
 
-The initial environment recorded 22 passed and 5 skipped; that historical result is retained in the test report. Both CI jobs emitted non-fatal Scapy MAC-resolution permissions warnings while building synthetic Ethernet fixtures. No live capture was performed by CI. Real PCAPNG and authorized live capture, performance validation and local permissions still need independent practical checks.
+The initial environment recorded 22 passed and 5 skipped; that historical result is retained in the test report. Both CI jobs emitted non-fatal Scapy MAC-resolution permissions warnings while building synthetic Ethernet fixtures. No live capture was performed by CI. The v9.0.1 suite adds synthetic PCAPNG and reliability/security regressions; real authorized live capture, local permissions and capture/storage performance still require practical checks.
 
 ### Recorded synthetic demo
 
@@ -210,6 +221,7 @@ The supplied console output, sample packet CSV, header-only alert CSV and JSON s
 | v7 | Expanded configurable detection rules |
 | v8 | Offline dashboard and checksums |
 | v9.0.0 | Integrated CLI, private session storage, reporting and validation |
+| v9.0.1 | Maintainability, packaging, legacy archive and stronger report validation |
 
 Versions 5–8 are design milestones grouped into the v9 upgrade, not separate published releases.
 
@@ -217,35 +229,32 @@ Versions 5–8 are design milestones grouped into the v9 upgrade, not separate p
 
 ```text
 network-traffic-analyzer/
-├── nta9/
-│   ├── __init__.py       # Version identifier
-│   ├── __main__.py       # CLI
-│   ├── capture.py        # Scapy adapter
-│   ├── core.py           # Packet metadata and detectors
-│   └── storage.py        # SQLite, exports and dashboard
-├── tests/
-│   └── test_v9.py        # v9 automated tests
-├── network_analyzer_v4.py
-├── main.py, main_v1.py, main_v2.py, main_v3.py
-├── anomaly_lab.py, dns_lab.py, port_lab.py
-├── test_analyzer.py
-├── visualize.py
+├── nta9/                 # Active v9.0.1 package, CLI and benchmark
+├── tests/                # Active automated tests
+├── .github/workflows/    # CI and security checks
+├── legacy/
+│   ├── v1/main_v1.py
+│   ├── v2/main_v2.py
+│   ├── v3/main_v3.py
+│   └── v4/               # Original analyzer, labs, tests and requirements
 ├── docs/
 ├── assets/
-├── lab-web/
+├── pyproject.toml
+├── requirements-v9.txt
 ├── README.md
 ├── README_V9.md
 ├── TEST_REPORT_V9.md
-├── requirements-v9.txt
-├── requirements.txt
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 └── SECURITY.md
 ```
 
 ## Legacy v4.0 workflow
 
-The historical versions and lab scripts remain intact. The original v4 environment uses its own dependencies and commands:
+The historical versions and lab scripts remain intact under [legacy/](legacy/). Use a separate environment and run the original commands from that directory:
 
 ```bash
+cd legacy/v4
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -278,6 +287,8 @@ The original synthetic v4 fixture contains 152 packets (42 TCP and 110 UDP), 6,8
 
 - [v9 installation, configuration and usage](README_V9.md)
 - [v9 recorded automated validation](TEST_REPORT_V9.md)
+- [Changelog](CHANGELOG.md)
+- [Contribution and development guide](CONTRIBUTING.md)
 - [Original v4 usage and troubleshooting](docs/USAGE.md)
 - [Original v4 testing and validation](docs/TESTING.md)
 - [Metasploit-assisted local lab evidence](docs/METASPLOIT_LAB.md)

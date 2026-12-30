@@ -1,12 +1,15 @@
-# Testing and validation
+# Legacy v4.0 testing and validation
+
+For the active v9 suite, see [the v9 testing report](../TEST_REPORT_V9.md).
 
 [Back to project overview](../README.md)
 
 ## Run the existing test suite
 
-From the repository root with the dependency environment activated:
+From the repository root, enter the archived v4 directory with its dependency environment activated:
 
 ```bash
+cd legacy/v4
 python -m unittest -v test_analyzer
 ```
 

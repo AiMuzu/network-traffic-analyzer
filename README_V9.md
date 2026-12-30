@@ -1,7 +1,7 @@
-# Network Traffic Analyzer v9.0.0
+# Network Traffic Analyzer v9 — installation and usage
 **Project 01 — AiMuzu | Passive network monitoring and investigation**
 
-This is an additive upgrade overlay for the existing v4.0.0 project. It creates a separate `nta9` package and retains the v4 scripts, original documentation, lab scripts, tests and Git history. No GitHub changes are included. The version number identifies this new implementation candidate, not a published or fully validated release.
+The active v9.0.1 maintenance source is on `main`; the published v9.0.0 tag remains available. The historical v1–v4 exercises have moved to `legacy/` without changing their source bytes.
 
 ## Planned evolution
 
@@ -15,33 +15,28 @@ This is an additive upgrade overlay for the existing v4.0.0 project. It creates 
 
 These milestones are design groupings, not separately released versions.
 
-## Safe upgrade on Kali Linux
+## Safe installation on Kali Linux
 
-1. Download this ZIP, move it to your project machine, and confirm the existing Git working tree is clean. Do not run the unzip with sudo.
+Clone the repository or update an existing clean checkout from GitHub. Keep all private logs and local changes out of commits.
 
 ```bash
-cd ~/cybersecurity-projects/network-traffic-analyzer
-git status --short
-git switch -c upgrade-v9
-# Replace the path with the actual location of the downloaded ZIP.
-unzip -n ~/Downloads/Network_Traffic_Analyzer_v9.0.0_Upgrade.zip -d .
+git clone https://github.com/AiMuzu/network-traffic-analyzer.git
+cd network-traffic-analyzer
 ```
 
-The `-n` option prevents overwriting existing files. If a conflicting file is reported, stop and inspect; do not overwrite the original. Review `git status --short`. Add `logs-v9/`, `__pycache__/`, and `.venv-v9/` to your **existing** .gitignore if absent. Never commit captured traffic, databases, logs or unredacted screenshots.
-
-2. Set up a new venv without replacing your v4 environment.
+1. Set up a new venv without replacing your legacy environment.
 
 ```bash
 python3 -m venv .venv-v9
 source .venv-v9/bin/activate
-python -m pip install -r requirements-v9.txt
+python -m pip install .
 python -m nta9 --version
 python -m unittest discover -s tests -p 'test_v9.py' -v
 ```
 
-Run the original v4 tests independently in the original environment if dependencies differ. The v9 tests use standard unittest and are separate from the v4 tests. Python 3.12 was used for the core validation; Python 3.14 compatibility and capture permissions must be checked on your Kali system.
+Run the original v4 tests separately from `legacy/v4/`. The v9.0.0 suite passed on Python 3.12 and 3.14 in GitHub Actions; consult the current CI results for v9.0.1 and verify local capture permissions.
 
-3. Run the safe synthetic demo. It sends no traffic.
+2. Run the safe synthetic demo. It sends no traffic.
 
 ```bash
 python -m nta9 demo
@@ -52,13 +47,13 @@ xdg-open "$SESSION/dashboard.html"
 
 Expected demo: 25 metadata records, 4 alerts, 16 directional flows. The fixture uses documentation-range addresses and fixed timestamps. It is not a measured network capture.
 
-4. Replay your own authorized PCAP/PCAPNG.
+3. Replay your own authorized PCAP/PCAPNG.
 
 ```bash
 python -m nta9 capture --read /path/to/authorized.pcap --count 10000
 ```
 
-5. For authorized live capture only, identify the relevant interface with `ip -br link`. Use an interface you own or have explicit permission to monitor. On Linux live capture often requires elevated privileges. The following example uses the loopback interface rather than a shared network.
+4. For authorized live capture only, identify the relevant interface with `ip -br link`. Use an interface you own or have explicit permission to monitor. On Linux live capture often requires elevated privileges. The following example uses the loopback interface rather than a shared network.
 
 ```bash
 sudo "$PWD/.venv-v9/bin/python" -m nta9 capture --iface lo \
@@ -67,9 +62,10 @@ sudo "$PWD/.venv-v9/bin/python" -m nta9 capture --iface lo \
 
 This will create root-owned session output; inspect it locally with appropriate permissions and do not grant access to other users indiscriminately. Prefer offline replay and the least privilege available. The analyzer requests non-promiscuous capture.
 
-6. Run the original v4 entry point when you want its legacy output:
+5. Run the original v4 entry point when you want its legacy output:
 
 ```bash
+cd legacy/v4
 python network_analyzer_v4.py --help
 ```
 
@@ -126,10 +122,10 @@ Each run creates a unique mode-0700 session directory. Files include:
 
 Raw payloads, DNS names and HTTP URLs/bodies are not persisted. Source/destination IPs and metadata can still be sensitive. Store reports securely, redact before sharing, and never publish actual captures. A session is a limited snapshot (not continuous SOC-grade monitoring). There is no multi-user web server or real-time dashboard.
 
-## Release checklist
+## Maintenance checklist
 
 - [ ] Confirm the original v4.0 code and its test suite are unchanged.
-- [ ] Verify v9 --version, run all 27 tests with Scapy available on Kali.
+- [ ] Verify v9 --version and run the expanded automated suite with Scapy available.
 - [ ] Verify the demo and six checksums.
 - [ ] Replay a known authorized PCAP and PCAPNG; compare packet/protocol totals with Wireshark.
 - [ ] Verify authorized loopback live capture, interruption, permissions and capture limits.
@@ -138,4 +134,4 @@ Raw payloads, DNS names and HTTP URLs/bodies are not persisted. Source/destinati
 - [ ] Review dependency/security checks and documentation.
 - [ ] Confirm repository privacy and approve GitHub publication separately.
 
-Only after those checks should the v9 candidate be tagged as a validated release. If you are using the existing public repository, do not push session data or private content.
+The existing published v9.0.0 release remains in Git history. Run all checks before tagging a new release. The GitHub repository is public; do not push session data or private content.
