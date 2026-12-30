@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - 'nta9/**'
+      - 'legacy/**'
+      - 'pyproject.toml'
+      - 'pytest.ini'
       - 'tests/test_v9.py'
       - 'requirements-v9.txt'
       - '.github/workflows/v9-tests.yml'
@@ -13,6 +16,9 @@ on:
     branches: [main]
     paths:
       - 'nta9/**'
+      - 'legacy/**'
+      - 'pyproject.toml'
+      - 'pytest.ini'
       - 'tests/test_v9.py'
       - 'requirements-v9.txt'
       - '.github/workflows/v9-tests.yml'
@@ -41,11 +47,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Scapy
-        run: python -m pip install -r requirements-v9.txt
+      - name: Install active package
+        run: |
+          python -m pip install .
+          python -m pip check
 
       - name: Verify version
-        run: python -m nta9 --version
+        run: |
+          python -m nta9 --version
+          nta9 --version
 
       - name: Run complete test suite (no silent skips)
         run: |
@@ -67,6 +77,44 @@ jobs:
               summary.write(f"| ---: | ---: | ---: | ---: | ---: |\n")
               summary.write(f"| {result.testsRun} | {passed} | {skipped} | {failures} | {errors} |\n")
               summary.write("\nSynthetic and offline tests only. Live capture is not performed in CI.\n")
-          if result.testsRun < 27 or skipped or not result.wasSuccessful():
-              sys.exit("Complete validation requires at least 27 tests, zero skips, and zero failures/errors.")
+          if result.testsRun < 33 or skipped or not result.wasSuccessful():
+              sys.exit("Complete validation requires at least 33 tests, zero skips, and zero failures/errors.")
           PY
+
+      - name: Detector benchmark (synthetic, non-gating timing)
+        run: python -m nta9.benchmark --packets 50000
+
+  legacy-regression:
+    name: Legacy v4 offline regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the offline test dependency
+        run: python -m pip install -r requirements-v9.txt
+      - name: Run archived v4 tests
+        working-directory: legacy/v4
+        run: python -m unittest -v test_analyzer
+
+  security-checks:
+    name: Dependency and static security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install security analysis tools
+        run: python -m pip install pip-audit bandit
+      - name: Audit active runtime dependencies
+        run: python -m pip_audit -r requirements-v9.txt
+      - name: Scan active source (medium and high severity)
+        run: python -m bandit -r nta9 -ll

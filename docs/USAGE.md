@@ -1,12 +1,15 @@
-# Usage guide
+# Legacy v4.0 usage guide
+
+For the maintained version, use the [v9 usage guide](../README_V9.md).
 
 [Back to project overview](../README.md)
 
 ## 1. Setup
 
-Use Python 3 and a virtual environment in an authorized Linux lab. Activate it and install the project's existing pinned dependencies from the repository root:
+Use Python 3 and a virtual environment in an authorized Linux lab. Activate it and install the project's existing pinned dependencies from the archived v4 working directory:
 
 ```bash
+cd legacy/v4
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

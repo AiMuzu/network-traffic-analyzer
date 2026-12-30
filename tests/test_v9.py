@@ -58,6 +58,8 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(row[-4:-1],("HTTPS(443)","registered","system"))
     def test_invalid_config(self):
         with self.assertRaises(ValueError): Config(window=0)
+    def test_config_state_budget(self):
+        with self.assertRaises(ValueError): Config(max_keys=100000, packets=100000)
 
 class StorageTests(unittest.TestCase):
     def test_demo_exports_and_integrity(self):
@@ -85,6 +87,26 @@ class StorageTests(unittest.TestCase):
             with (s.folder/"flows.csv").open() as f:
                 flow=next(csv.DictReader(f))
                 self.assertEqual((flow["packets"],flow["bytes"]),("2","120"))
+    def test_artifact_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Session(tmp, Config(), "test")
+            s.add(tcp(1)); s.finish()
+            for artifact in s.folder.iterdir():
+                self.assertEqual(artifact.stat().st_mode & 0o777, 0o600)
+    def test_unsafe_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Session(tmp, Config(), "test")
+            s.finish()
+            manifest=s.folder/"checksums.sha256"
+            original=manifest.read_text()
+            manifest.write_text("!"*64+"  summary.json\n")
+            self.assertEqual(main(["verify",str(s.folder)]),1)
+            manifest.write_text("x"*4097)
+            self.assertEqual(main(["verify",str(s.folder)]),1)
+            manifest.unlink()
+            outside=Path(tmp)/"original.sha256"; outside.write_text(original)
+            manifest.symlink_to(outside)
+            self.assertEqual(main(["verify",str(s.folder)]),1)
     def test_empty_session(self):
         with tempfile.TemporaryDirectory() as tmp:
             s=Session(tmp, Config(), "test")
@@ -105,6 +127,7 @@ class StorageTests(unittest.TestCase):
 
 try:
     from scapy.all import Ether, IP, IPv6, TCP, UDP, DNS, DNSQR, wrpcap, ICMP
+    from scapy.utils import PcapNgWriter
     from scapy.layers.inet6 import ICMPv6EchoRequest, IPv6ExtHdrHopByHop
     from nta9.capture import decode
     SCAPY=True
@@ -114,7 +137,7 @@ except (ImportError, PermissionError):
 @unittest.skipUnless(SCAPY,"Scapy unavailable or interface initialization blocked")
 class CaptureTests(unittest.TestCase):
     def test_decode_tcp(self):
-        p=decode(Ether()/IP(src="192.0.2.1",dst="192.0.2.2")/TCP(sport=40000,dport=443,flags="S")/b"private")
+        p=decode(Ether(src="02:00:00:00:00:01",dst="02:00:00:00:00:02")/IP(src="192.0.2.1",dst="192.0.2.2")/TCP(sport=40000,dport=443,flags="S")/b"private")
         self.assertEqual((p.protocol,p.dport,p.flags),("TCP",443,2))
         self.assertNotIn("private",str(p.row()))
     def test_ipv6_extension(self):
@@ -127,10 +150,43 @@ class CaptureTests(unittest.TestCase):
         p=decode(IP(src="192.0.2.53",dst="192.0.2.1")/UDP(sport=53,dport=40000)/DNS(qr=1,rcode=3,qd=DNSQR(qname="private.example")))
         self.assertEqual((p.application,p.dns_rcode),("DNS response",3))
         self.assertNotIn("private",str(p.row()))
+    def test_pcapng_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"sample.pcapng"
+            writer=PcapNgWriter(str(path))
+            writer.write(Ether(src="02:00:00:00:00:01",dst="02:00:00:00:00:02")/IP(src="192.0.2.1",dst="192.0.2.2")/TCP(dport=443))
+            writer.close()
+            out=Path(tmp)/"sessions"
+            self.assertEqual(main(["capture","--read",str(path),"--out",str(out)]),0)
+            summary=json.loads((next(out.iterdir())/"summary.json").read_text())
+            self.assertEqual(summary["total_packets"],1)
+    def test_malformed_pcap_fails_safely(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"invalid.pcap"; path.write_bytes(b"not a capture")
+            out=Path(tmp)/"sessions"
+            self.assertEqual(main(["capture","--read",str(path),"--out",str(out)]),1)
+            summary=json.loads((next(out.iterdir())/"summary.json").read_text())
+            self.assertEqual(summary["status"],"error")
+    def test_offline_packet_limit(self):
+        from unittest.mock import patch
+        seen=[]
+        class Reader:
+            def __enter__(self): return self
+            def __exit__(self,*args): pass
+            def __iter__(self):
+                for i in range(3):
+                    seen.append(i)
+                    yield IP(src="192.0.2.1",dst="192.0.2.2")/TCP(dport=443)
+        from nta9.capture import run_capture
+        packets=[]
+        with patch("scapy.all.PcapReader",return_value=Reader()):
+            run_capture(callback=packets.append,read=Path("dummy.pcap"),count=1)
+        self.assertEqual(seen,[0])
+        self.assertEqual(len(packets),1)
     def test_offline_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"test.pcap"
-            wrpcap(str(path),[Ether()/IP(src="192.0.2.1",dst="192.0.2.2")/TCP(dport=443),Ether()/IP(src="192.0.2.1",dst="192.0.2.2")/ICMP()])
+            wrpcap(str(path),[Ether(src="02:00:00:00:00:01",dst="02:00:00:00:00:02")/IP(src="192.0.2.1",dst="192.0.2.2")/TCP(dport=443),Ether(src="02:00:00:00:00:01",dst="02:00:00:00:00:02")/IP(src="192.0.2.1",dst="192.0.2.2")/ICMP()])
             out=Path(tmp)/"sessions"
             self.assertEqual(main(["capture","--read",str(path),"--count","2","--out",str(out)]),0)
             summary=json.loads((next(out.iterdir())/"summary.json").read_text())

@@ -88,6 +88,9 @@ class Config:
         for value in vars(self).values():
             if type(value) is not int or value <= 0 or value > 100000:
                 raise ValueError("thresholds must be integers in 1..100000")
+        # Prevent extreme combinations from multiplying bounded queues into an excessive allocation.
+        if self.max_keys * (self.packets + self.syns + self.ports + self.hosts + self.nxdomain) > 5_000_000:
+            raise ValueError("combined detector state budget exceeds 5,000,000 entries")
 
 
 @dataclass(frozen=True)

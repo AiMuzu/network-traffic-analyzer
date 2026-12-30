@@ -6,38 +6,27 @@
 
 ```text
 network-traffic-analyzer/
-├── README.md
-├── SECURITY.md
-├── .gitignore
-├── requirements.txt
-├── Network_Traffic_Analyzer 01.pdf
-├── network_analyzer_v4.py
-├── main.py
-├── main_v1.py
-├── main_v2.py
-├── main_v3.py
-├── anomaly_lab.py
-├── dns_lab.py
-├── port_lab.py
-├── practice.py
-├── test_analyzer.py
-├── visualize.py
-├── lab-web/
-│   └── index.html
+├── nta9/                 # Active v9.0.1 package, CLI and benchmark
+├── tests/                # Active automated tests
+├── .github/workflows/    # CI and security checks
+├── legacy/
+│   ├── v1/main_v1.py
+│   ├── v2/main_v2.py
+│   ├── v3/main_v3.py
+│   └── v4/               # Original analyzer, labs, tests and requirements
+├── docs/
 ├── assets/
-│   ├── banner.svg
-│   ├── tech-stack.svg
-│   └── metasploit-badge.svg
-└── docs/
-    ├── USAGE.md
-    ├── TESTING.md
-    ├── PROJECT_STRUCTURE.md
-    └── METASPLOIT_LAB.md
+├── pyproject.toml
+├── requirements-v9.txt
+├── README.md
+├── README_V9.md
+├── TEST_REPORT_V9.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── SECURITY.md
 ```
 
-The current v4.0 analyzer is available through both `network_analyzer_v4.py` and `main.py`. They were identical in the reviewed source. Earlier versions preserve the project's learning progression. Tests import `network_analyzer_v4.py` and invoke root-level lab scripts, so those files retain their original paths.
-
-`practice.py` is a live loopback ICMP exercise, not an offline fixture. The `lab-web/` directory contains the local web exercise. Use only an authorized environment.
+The active analyzer is the `nta9` package. Historical source and test fixtures are preserved in `legacy/`. Run the v4 analyzer, tests and web lab from `legacy/v4/` with that version's own dependencies. `practice.py` there is a live loopback ICMP exercise; use only authorized environments.
 
 ## Original ten-step learning path
 
@@ -60,9 +49,9 @@ The original [project report](../Network_Traffic_Analyzer%2001.pdf) remains part
 
 ## Maintenance conventions
 
-- Prefer the v4.0 entry point for new usage examples.
-- Keep earlier versions until a deliberately planned migration updates imports, paths and tests.
+- Prefer the active v9 entry point for new usage examples.
+- Preserve the historical files and keep the original v4 tests together with their relative dependencies.
 - Add documentation in `docs/` and repository-owned artwork in `assets/`.
 - If adding screenshots for the portfolio, use sanitized synthetic-lab output in `assets/`; keep sensitive screenshots and real captures local.
 - Review `git status` before committing. Never rely on ignore rules alone for sensitive data.
-- Test changes in a branch before merging. Repository visibility is managed separately and should remain private unless the owner deliberately changes it.
+- Test changes in a branch before merging. Repository visibility is public; review every proposed addition for private data.

@@ -1,4 +1,5 @@
 """Optional Scapy adapter. No raw payloads are returned or persisted."""
+from itertools import islice
 from .core import Packet
 
 def decode(pkt):
@@ -51,9 +52,7 @@ def run_capture(*, callback, iface=None, read=None, count=10000, timeout=60):
     bind_layers(TCP, HTTP, dport=8000)
     if read is not None:
         with PcapReader(str(read)) as reader:
-            for index, packet in enumerate(reader):
-                if index >= count:
-                    break
+            for packet in islice(reader, count):
                 callback(decode(packet))
     else:
         # Scapy can catch callback exceptions; propagate via stop_filter.
